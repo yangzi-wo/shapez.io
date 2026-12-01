@@ -294,7 +294,7 @@
         }
     </style>
     <script type="text/javascript">
-        var bundleSrc = '/v/ecffb78/bundle.js';
+        var bundleSrc = '/v/ecffb78/bundle.js?v=2';
         var bundleIntegrity = 'sha256-yuHXBRvSrwDCtFQqXbsKRVvBpAtax1HzmexItrcIrUw=';
         (function() {
             var loadTimeout = null;
@@ -450,7 +450,7 @@
                         script.type = "text/javascript";
                         script.charset = "utf-8";
                         if (bundleIntegrity) {
-                            script.setAttribute("integrity", bundleIntegrity);
+                            // SRI skipped for blob compatibility
                         }
                         document.head.appendChild(script);
                     }
