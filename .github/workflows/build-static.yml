@@ -38,6 +38,7 @@ jobs:
       - name: Build web-shapezio
         run: |
           cd gulp
+          npx gulp localConfig.findOrCreate
           npx gulp build.web-shapezio
 
       - name: Deploy build folder to gh-pages branch
