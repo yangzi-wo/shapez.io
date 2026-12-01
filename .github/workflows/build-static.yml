@@ -41,6 +41,14 @@ jobs:
           npx gulp localConfig.findOrCreate
           npx gulp build.web-shapezio
 
+      - name: Compress any audio files >24MiB for Cloudflare Pages 25MiB limit
+        run: |
+          find ./build -type f -name "*.mp3" -size +24M | while read f; do
+            echo "Compressing ..."
+            ffmpeg -y -i "" -codec:a libmp3lame -b:a 128k ".tmp.mp3"
+            mv ".tmp.mp3" ""
+          done
+
       - name: Deploy build folder to gh-pages branch
         uses: peaceiris/actions-gh-pages@v4
         with:
