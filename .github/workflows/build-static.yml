@@ -31,11 +31,7 @@ jobs:
           yarn install --ignore-engines
           cd gulp && yarn install --ignore-engines
 
-      - name: Patch web-shapezio to full unlocked web build
-        run: |
-          node -e 'const fs = require("fs"); const p = "gulp/build_variants.js"; const bv = require("./" + p).BUILD_VARIANTS; bv["web-shapezio"].standalone = true; fs.writeFileSync(p, "module.exports = { BUILD_VARIANTS: " + JSON.stringify(bv, null, 2) + " };\n");'
-
-      - name: Build web-shapezio
+      - name: Build web-shapezio (browser platform)
         run: |
           cd gulp
           npx gulp localConfig.findOrCreate
