@@ -1,0 +1,49 @@
+name: Build Shapez Static Bundle
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 16
+        uses: actions/setup-node@v4
+        with:
+          node-version: '16'
+
+      - name: Install system deps (ffmpeg + java for texture atlas)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg default-jre
+
+      - name: Install Yarn dependencies
+        run: |
+          yarn install --ignore-engines
+          cd gulp && yarn install --ignore-engines
+
+      - name: Patch standalone flag for full unlocked web play
+        run: |
+          node -e "const fs=require('fs'); const p='gulp/build_variants.js'; let s=fs.readFileSync(p,'utf8'); s=s.replace(/\"web-shapezio\":\s*\{[\s\S]*?\},/, '\"web-shapezio\": { standalone: true, environment: \"prod\", buildArgs: {} },'); fs.writeFileSync(p,s);"
+
+      - name: Build web-shapezio
+        run: |
+          cd gulp
+          npx gulp build.web-shapezio
+
+      - name: Deploy build folder to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./build
+          publish_branch: gh-pages
+          force_orphan: true
